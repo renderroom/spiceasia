@@ -1,8 +1,8 @@
 "use client"
-import React from 'react'
 import { useState, useEffect } from 'react';
 import Nav from './Nav';
 import Link from 'next/link';
+import Cart from "./Cart";
 
 function ComponentName() {
 
@@ -59,13 +59,7 @@ function ComponentName() {
                                 </div>
                                 {/* button-area */}
                                 <div className="right-btn-area">
-                                    <a href="#" className="btn-narrow">
-                                        Trending Products
-                                    </a>
-                                    <button className="rts-btn btn-primary">
-                                        Get 30% Discount Now
-                                        <span>Sale</span>
-                                    </button>
+                                   <Cart />
                                 </div>
                                 {/* button-area end */}
                             </div>
@@ -74,9 +68,9 @@ function ComponentName() {
                             <div className="logo-search-category-wrapper after-md-device-header">
                                 <Link href="/" className="logo-area">
                                     <img
-                                        src="/assets/images/logo/logo-01.svg"
+                                        src="/assets/images-dashboard/logo/spice-asia-logo.png"
                                         alt="logo-main"
-                                        className="logo"
+                                        className="header-logo-main"
                                     />
                                 </Link>
                                 <div className="category-search-wrapper">

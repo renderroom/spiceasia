@@ -5,10 +5,10 @@ function FooterOne() {
         <div><>
             {/* rts footer one area start */}
             <div className="rts-footer-area pt--80 bg_light-1">
-                <div className="container">
+                <div className="container" style={{ maxWidth: '1280px', margin: '0 auto' }}>
                     <div className="row">
                         <div className="col-lg-12">
-                            <div className="footer-main-content-wrapper pb--70 pb_sm--30">
+                            <div className="footer-main-content-wrapper centered pb--70 pb_sm--30">
                                 {/* single footer area wrapper */}
                                 <div className="single-footer-wized">
                                     <h3 className="footer-title">About Company</h3>
@@ -19,26 +19,18 @@ function FooterOne() {
                                         <div className="info">
                                             <span>Have Question? Call Us 24/7</span>
                                             <a href="#" className="number">
-                                                +258 3692 2569
+                                                60126541013
                                             </a>
                                         </div>
                                     </div>
                                     <div className="opening-hour">
                                         <div className="single">
-                                            <p>
-                                                Monday - Friday: <span>8:00am - 6:00pm</span>
+                                            <p className='footer-address'>
+                                                Spice Asia Sdn Bhd No. 10G,
+                                                 Jalan Raya Barat 2/KS1, Pusat Perniagaan Raya Barat, 41100 Klang, Selangor Malaysia
                                             </p>
                                         </div>
-                                        <div className="single">
-                                            <p>
-                                                Saturday: <span>8:00am - 6:00pm</span>
-                                            </p>
-                                        </div>
-                                        <div className="single">
-                                            <p>
-                                                Sunday: <span>Service Close</span>
-                                            </p>
-                                        </div>
+                            
                                     </div>
                                 </div>
                                 {/* single footer area wrapper */}
@@ -48,19 +40,10 @@ function FooterOne() {
                                     <div className="footer-nav">
                                         <ul>
                                             <li>
-                                                <a href="#">Delivery Information</a>
-                                            </li>
-                                            <li>
                                                 <a href="#">Privacy Policy</a>
                                             </li>
                                             <li>
                                                 <a href="#">Terms &amp; Conditions</a>
-                                            </li>
-                                            <li>
-                                                <a href="#">Support Center</a>
-                                            </li>
-                                            <li>
-                                                <a href="#">Careers</a>
                                             </li>
                                         </ul>
                                     </div>
@@ -80,18 +63,12 @@ function FooterOne() {
                                             <li>
                                                 <a href="#">About Us</a>
                                             </li>
-                                            <li>
-                                                <a href="#">Careers</a>
-                                            </li>
-                                            <li>
-                                                <a href="#">Nest Stories</a>
-                                            </li>
                                         </ul>
                                     </div>
                                 </div>
                                 {/* single footer area wrapper */}
                                 {/* single footer area wrapper */}
-                                <div className="single-footer-wized">
+                                {/* <div className="single-footer-wized">
                                     <h3 className="footer-title">Useful Links</h3>
                                     <div className="footer-nav">
                                         <ul>
@@ -112,10 +89,10 @@ function FooterOne() {
                                             </li>
                                         </ul>
                                     </div>
-                                </div>
+                                </div> */}
                                 {/* single footer area wrapper */}
                                 {/* single footer area wrapper */}
-                                <div className="single-footer-wized">
+                                {/* <div className="single-footer-wized">
                                     <h3 className="footer-title">Our Newsletter</h3>
                                     <p className="disc-news-letter">
                                         Subscribe to the mailing list to receive updates one <br /> the
@@ -132,23 +109,13 @@ function FooterOne() {
                                     <p className="dsic">
                                         I would like to receive news and special offer
                                     </p>
-                                </div>
+                                </div> */}
                                 {/* single footer area wrapper */}
                             </div>
-                            <div className="social-and-payment-area-wrapper">
+                            <div className="social-and-payment-area-wrapper centered">
                                 <div className="social-one-wrapper">
                                     <span>Follow Us:</span>
                                     <ul>
-                                        <li>
-                                            <a href="#">
-                                                <i className="fa-brands fa-facebook-f" />
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="#">
-                                                <i className="fa-brands fa-twitter" />
-                                            </a>
-                                        </li>
                                         <li>
                                             <a href="#">
                                                 <i className="fa-brands fa-youtube" />
@@ -159,17 +126,12 @@ function FooterOne() {
                                                 <i className="fa-brands fa-whatsapp" />
                                             </a>
                                         </li>
-                                        <li>
-                                            <a href="#">
-                                                <i className="fa-brands fa-instagram" />
-                                            </a>
-                                        </li>
                                     </ul>
                                 </div>
-                                <div className="payment-access">
+                                {/* <div className="payment-access">
                                     <span>Payment Accepts:</span>
                                     <img src="assets/images/payment/01.png" alt="" />
-                                </div>
+                                </div> */}
                             </div>
                         </div>
                     </div>
@@ -178,18 +140,18 @@ function FooterOne() {
             {/* rts footer one area end */}
             {/* rts copyright-area start */}
             <div className="rts-copyright-area">
-                <div className="container">
+                <div className="container" style={{ maxWidth: '1280px', margin: '0 auto' }}>
                     <div className="row">
-                        <div className="col-lg-12">
-                            <div className="copyright-between-1">
+                        <div className="col-lg-12 ">
+                            <div className="copyright-between-1 centered">
                                 <p className="disc">
-                                    Copyright 2025 <a href="#">©Ekomart</a>. All rights reserved.
+                                    Copyright 2026 <a href="#">©Spiceasia</a>. All rights reserved.
                                 </p>
-                                <a href="#" className="playstore-app-area">
+                                {/* <a href="#" className="playstore-app-area">
                                     <span>Download App</span>
                                     <img src="assets/images/payment/02.png" alt="" />
                                     <img src="assets/images/payment/03.png" alt="" />
-                                </a>
+                                </a> */}
                             </div>
                         </div>
                     </div>

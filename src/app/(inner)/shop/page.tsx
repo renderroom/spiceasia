@@ -3,7 +3,8 @@ import HeaderOne from "@/components/header/HeaderOne";
 import { useState, Suspense } from 'react';
 import ShopMain from "./ShopMain";
 import ShopMainList from "./ShopMainList";
-import Product from '@/data/Product.json';
+import { products } from "@/lib/products";
+import { categories } from "@/lib/category";
 import FooterOne from "@/components/footer/FooterOne";
 import { useSearchParams } from 'next/navigation';
 import Link from "next/link";
@@ -23,34 +24,26 @@ function ShopContent() {
   const searchQuery = searchParams.get('search')?.toLowerCase() || '';
   
   const [activeTab, setActiveTab] = useState<string>('tab1');
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string>('');
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [minPrice, setMinPrice] = useState<number>(0);
   const [maxPrice, setMaxPrice] = useState<number>(150);
 
-  const allCategories = ["Beverages", "Biscuits & Snacks", "Breads & Bakery"];
-  const allBrands = ["Frito Lay", "Nespresso", "Oreo", "Quaker", "Welch's"];
-
-  const categoryProductIndices: { [key: string]: number[] } = {
-    "Beverages": [1, 3, 4, 5, 6, 7],
-    "Biscuits & Snacks": [8, 9, 10, 12, 16],
-    "Breads & Bakery": [15, 1, 2, 3],
+  const getProductIndicesByCategory = (categoryId: string): number[] => {
+    return products
+      .map((p, index) => p.CategoryId === categoryId ? index : -1)
+      .filter(index => index !== -1);
   };
 
-  const brandProductIndices: { [key: string]: number[] } = {
-    "Frito Lay": [1, 3, 4],
-    "Nespresso": [3, 1, 4],
-    "Oreo": [8, 9, 10],
-    "Quaker": [3, 4, 10],
-    "Welch's": [8, 9, 1],
-  };
+  const categoryProductIndices: { [key: string]: number[] } = {};
+  categories.forEach(cat => {
+    categoryProductIndices[cat.Category] = getProductIndicesByCategory(cat.categoryId);
+  });
+
+  const brandProductIndices: { [key: string]: number[] } = {};
 
   const handleCategoryChange = (category: string) => {
-    setSelectedCategories(prev =>
-      prev.includes(category)
-        ? prev.filter(cat => cat !== category)
-        : [...prev, category]
-    );
+    setSelectedCategories(prev => prev === category ? '' : category);
   };
 
   const handleBrandChange = (brand: string) => {
@@ -71,62 +64,55 @@ function ShopContent() {
     if (!isNaN(val)) setMaxPrice(val);
   };
 
-  const getFilteredByCategoryProducts = (): PostType[] => {
-    if (selectedCategories.length === 0) {
-      const allIndices = Object.values(categoryProductIndices).flat();
-      const uniqueIndices = Array.from(new Set(allIndices));
-      return uniqueIndices.map(i => Product[i]).filter(Boolean);
+  const getFilteredByCategoryProducts = (): any[] => {
+    if (!selectedCategories) {
+      return products;
     }
 
-    const selectedIndices = selectedCategories
-      .map(cat => categoryProductIndices[cat] || [])
-      .flat();
-    const uniqueSelectedIndices = Array.from(new Set(selectedIndices));
-    return uniqueSelectedIndices.map(i => Product[i]).filter(Boolean);
+    const selectedIndices = categoryProductIndices[selectedCategories] || [];
+    return selectedIndices.map(i => products[i]).filter(Boolean);
   };
 
-  const getFilteredByBrandProducts = (): PostType[] => {
+  const getFilteredByBrandProducts = (): any[] => {
     if (selectedBrands.length === 0) {
-      return Product;
+      return products;
     }
 
     const selectedIndices = selectedBrands
       .map(brand => brandProductIndices[brand] || [])
       .flat();
     const uniqueSelectedIndices = Array.from(new Set(selectedIndices));
-    return uniqueSelectedIndices.map(i => Product[i]).filter(Boolean);
+    return uniqueSelectedIndices.map(i => products[i]).filter(Boolean);
   };
 
   const productsByCategory = getFilteredByCategoryProducts();
   const productsByBrand = getFilteredByBrandProducts();
 
-  const categorySlugs = new Set(productsByCategory.map(p => p.slug));
-  const brandSlugs = new Set(productsByBrand.map(p => p.slug));
+  const categoryIds = new Set(productsByCategory.map(p => p["ProductID"]));
+  const brandIds = new Set(productsByBrand.map(p => p["ProductID"]));
 
-  let combinedFilteredProducts = [];
+  let combinedFilteredProducts: any[] = [];
 
-  if (selectedCategories.length > 0 && selectedBrands.length > 0) {
-    combinedFilteredProducts = productsByCategory.filter(p => brandSlugs.has(p.slug));
-  } else if (selectedCategories.length > 0) {
+  if (selectedCategories && selectedBrands.length > 0) {
+    combinedFilteredProducts = productsByCategory.filter(p => brandIds.has(p["ProductID"]));
+  } else if (selectedCategories) {
     combinedFilteredProducts = productsByCategory;
   } else if (selectedBrands.length > 0) {
     combinedFilteredProducts = productsByBrand;
   } else {
-    const allIndices = Object.values(categoryProductIndices).flat();
-    const uniqueIndices = Array.from(new Set(allIndices));
-    combinedFilteredProducts = uniqueIndices.map(i => Product[i]).filter(Boolean);
+    combinedFilteredProducts = products;
   }
 
-  const filteredProducts: PostType[] = combinedFilteredProducts
+  const filteredProducts: any[] = combinedFilteredProducts
     .filter(product => {
-      const productPrice = product.price ? parseFloat(product.price) : 0;
+      const productPrice = product["CurrentPrice"] || 0;
       if (productPrice < minPrice || productPrice > maxPrice) {
         return false;
       }
 
       if (!searchQuery) return true;
-      const title = product.title?.toLowerCase() || '';
-      const category = product.category?.toLowerCase() || '';
+      const title = product["ProductName"]?.toLowerCase() || "";
+      const category = product["ParentCategory"]?.toLowerCase() || "";
       return title.includes(searchQuery) || category.includes(searchQuery);
     });
 
@@ -218,43 +204,22 @@ function ShopContent() {
                 <div className="single-filter-box">
                   <h5 className="title">Product Categories</h5>
                   <div className="filterbox-body">
-                    <div className="category-wrapper ">
-                      {allCategories.map((cat, i) => (
-                        <div className="single-category" key={i}>
-                          <input
-                            id={`cat${i + 1}`}
-                            type="checkbox"
-                            checked={selectedCategories.includes(cat)}
-                            onChange={() => handleCategoryChange(cat)}
-                          />
-                          <label htmlFor={`cat${i + 1}`}>{cat}</label>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Brands */}
-                <div className="single-filter-box">
-                  <h5 className="title">Select Brands</h5>
-                  <div className="filterbox-body">
                     <div className="category-wrapper">
-                      {allBrands.map((brand, i) => (
-                        <div className="single-category" key={i}>
-                          <input
-                            id={`brand${i + 1}`}
-                            type="checkbox"
-                            checked={selectedBrands.includes(brand)}
-                            onChange={() => handleBrandChange(brand)}
-                          />
-                          <label htmlFor={`brand${i + 1}`}>{brand}</label>
-                        </div>
+                      {categories.map((cat, i) => (
+                        <button
+                          key={i}
+                          onClick={() => handleCategoryChange(cat.Category)}
+                          className={`category-btn ${selectedCategories === cat.Category ? 'active' : ''}`}
+                        >
+                          {cat.Category} ({cat.Items})
+                        </button>
                       ))}
                     </div>
                   </div>
-                </div>
+</div>
               </div>
             </div>
+
 
             {/* Main Content */}
             <div className="col-xl-9 col-lg-12">
@@ -303,18 +268,21 @@ function ShopContent() {
                   {activeTab === 'tab1' && (
                     <div className="row g-4">
                       {filteredProducts.length > 0 ? (
-                        filteredProducts.map((post: PostType, index: number) => (
-                          <div key={index} className="col-lg-20 col-lg-4 col-md-6 col-sm-6 col-12">
-                            <div className="single-shopping-card-one">
-                              <ShopMain
-                                Slug={post.slug}
-                                ProductImage={post.image}
-                                ProductTitle={post.title}
-                                Price={post.price}
-                              />
+                        filteredProducts.map((post: any, index: number) => {
+                          const imageUrl = post["PrimaryImage"] || post["SecondaryImage"] || "";
+                          return (
+                            <div key={index} className="col-lg-20 col-lg-4 col-md-6 col-sm-6 col-12">
+                              <div className="single-shopping-card-one">
+                                <ShopMain
+                                  Slug={post["ProductID"]?.toString() || String(index)}
+                                  ProductImage={imageUrl}
+                                  ProductTitle={post["ProductName"]}
+                                  Price={post["CurrentPrice"]?.toString() || "0"}
+                                />
+                              </div>
                             </div>
-                          </div>
-                        ))
+                          );
+                        })
                       ) : (
                         <div className="col-12 text-center py-5">
                           <h2>No Product Found</h2>
@@ -328,18 +296,21 @@ function ShopContent() {
                   {activeTab === 'tab2' && (
                     <div className="row">
                       {filteredProducts.length > 0 ? (
-                        filteredProducts.map((post: PostType, index: number) => (
-                          <div key={index} className="col-lg-6">
-                            <div className="single-shopping-card-one discount-offer">
-                              <ShopMainList
-                                Slug={post.slug}
-                                ProductImage={post.image}
-                                ProductTitle={post.title}
-                                Price={post.price}
-                              />
+                        filteredProducts.map((post: any, index: number) => {
+                          const imageUrl = post["PrimaryImage"] || post["SecondaryImage"] || "";
+                          return (
+                            <div key={index} className="col-lg-6">
+                              <div className="single-shopping-card-one discount-offer">
+                                <ShopMainList
+                                  Slug={post["ProductID"]?.toString() || String(index)}
+                                  ProductImage={imageUrl}
+                                  ProductTitle={post["ProductName"]}
+                                  Price={post["CurrentPrice"]?.toString() || "0"}
+                                />
+                              </div>
                             </div>
-                          </div>
-                        ))
+                          );
+                        })
                       ) : (
                         <div className="col-12 text-center py-5">
                           <h2>No Product Found</h2>

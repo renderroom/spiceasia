@@ -1,18 +1,14 @@
-
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import HeaderNav from "./HeaderNav";
 import CategoryMenu from "./CategoryMenu";
-import Cart from "./Cart";
-import WishList from "./WishList";
 import Sidebar from "./Sidebar";
 import BackToTop from "@/components/common/BackToTop";
-import { useCompare } from "@/components/header/CompareContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { AppProgressBar as ProgressBar } from "next-nprogress-bar";
 
 function HeaderOne() {
-  const { compareItems } = useCompare();
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -85,21 +81,21 @@ function HeaderOne() {
 
   // Hide suggestion when clicked outside
  useEffect(() => {
-  const handleClickOutside = (event: MouseEvent) => {
-    if (
-      inputRef.current &&
-      !inputRef.current.contains(event.target as Node) &&
-      suggestionRef.current &&
-      !suggestionRef.current.contains(event.target as Node)
-    ) {
-      setShowSuggestions(false);
-    }
-  };
+   const handleClickOutside = (event: MouseEvent) => {
+     if (
+       inputRef.current &&
+       !inputRef.current.contains(event.target as Node) &&
+       suggestionRef.current &&
+       !suggestionRef.current.contains(event.target as Node)
+     ) {
+       setShowSuggestions(false);
+     }
+   };
 
-  document.addEventListener("mousedown", handleClickOutside);
-  return () =>
-    document.removeEventListener("mousedown", handleClickOutside);
-}, []);
+   document.addEventListener("mousedown", handleClickOutside);
+   return () =>
+     document.removeEventListener("mousedown", handleClickOutside);
+ }, []);
 
   // Countdown UI
   useEffect(() => {
@@ -183,15 +179,11 @@ function HeaderOne() {
                                 <div className="bwtween-area-header-top">
                                     <div className="discount-area">
                                         <p className="disc">
-                                            FREE delivery &amp; 40% Discount for next 3 orders! Place your 1st order in.
+                                            WELCOME TO SPICE ASIA SDN BHD
                                         </p>
-                                        <div className="countdown">
-                                            <div className="countDown">02/02/2026 10:20:00</div>
-                                        </div>
+                                
                                     </div>
-                                    <div className="contact-number-area">
-                                        <p>Need help? Call Us: <a href="tel:+4733378901">+258 3268 21485</a></p>
-                                    </div>
+                               
                                 </div>
                             </div>
                         </div>
@@ -199,7 +191,7 @@ function HeaderOne() {
                 </div>
 
                 {/* mid bar */}
-                <div className="header-mid-one-wrapper">
+                {/* <div className="header-mid-one-wrapper">
                     <div className="container">
                         <div className="row">
                             <div className="col-lg-12">
@@ -208,7 +200,6 @@ function HeaderOne() {
                                         <ul className="nav-h_top">
                                             <li><Link href="/about">About Us</Link></li>
                                             <li><Link href="/account">My Account</Link></li>
-                                            <li><Link href="/wishlist">Wishlist</Link></li>
                                         </ul>
                                         <p className="para">We deliver to your everyday from 7:00 to 22:00</p>
                                     </div>
@@ -230,14 +221,13 @@ function HeaderOne() {
                                                     <li><a href="#"><span>Euro</span></a></li>
                                                 </ul>
                                             </li>
-                                            <li><Link href="/trackorder">Track Order</Link></li>
                                         </ul>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> */}
 
                 {/* logo + search */}
                 <div className="search-header-area-main">
@@ -246,7 +236,7 @@ function HeaderOne() {
                             <div className="col-lg-12">
                                 <div className="logo-search-category-wrapper">
                                     <Link href="/" className="logo-area">
-                                        <img src="/assets/images/logo/logo-01.svg" alt="logo-main" className="logo" />
+                                        <img src="/assets/images-dashboard/logo/spice-asia-logo.png" alt="logo-main" className="header-logo-main" />
                                     </Link>
                                     <div className="category-search-wrapper">
                                         <div className="category-btn category-hover-header">
@@ -330,12 +320,6 @@ function HeaderOne() {
                                             <i className="fa-light fa-user" />
                                             <span>Account</span>
                                         </Link>
-                                        <Link href="/shop-compare" className="btn-border-only account compare-number">
-                                            <i className="fa-regular fa-code-compare" />
-                                            <span className="number">{compareItems.length}</span>
-                                        </Link>
-                                        <WishList />
-                                        <Cart />
                                     </div>
                                 </div>
                             </div>
@@ -347,9 +331,9 @@ function HeaderOne() {
 
       <Sidebar />
       <BackToTop />
+      <ProgressBar />
     </>
   );
 }
 
 export default HeaderOne;
-

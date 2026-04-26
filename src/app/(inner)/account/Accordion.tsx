@@ -1,10 +1,35 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 
-const AccountTabs = () => {
-  const [activeTab, setActiveTab] = useState('track');
+interface Customer {
+  id: string;
+  companyName?: string;
+  registrationNo?: string;
+  businessType?: string;
+  contactPerson?: string;
+  designation?: string;
+  phone?: string;
+  email?: string;
+  billingAddress?: string;
+  shippingAddress?: string;
+  isActive?: boolean;
+  isApproved?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface AccordionProps {
+  customer: Customer | null;
+  onLogout: () => void;
+}
+
+const AccountTabs = ({ customer, onLogout }: AccordionProps) => {
+  const [activeTab, setActiveTab] = useState('account');
+
+  const handleLogout = () => {
+    onLogout();
+  };
 
   return (
     <div className="account-tab-area-start rts-section-gap">
@@ -13,22 +38,10 @@ const AccountTabs = () => {
           <div className="col-lg-3">
             <div className="nav accout-dashborard-nav flex-column nav-pills me-3" role="tablist">
               <button
-                className={`nav-link ${activeTab === 'dashboard' ? 'active' : ''}`}
-                onClick={() => setActiveTab('dashboard')}
+                className={`nav-link ${activeTab === 'account' ? 'active' : ''}`}
+                onClick={() => setActiveTab('account')}
               >
-                <i className="fa-regular fa-chart-line"></i> Dashboard
-              </button>
-              <button
-                className={`nav-link ${activeTab === 'order' ? 'active' : ''}`}
-                onClick={() => setActiveTab('order')}
-              >
-                <i className="fa-regular fa-bag-shopping"></i> Order
-              </button>
-              <button
-                className={`nav-link ${activeTab === 'track' ? 'active' : ''}`}
-                onClick={() => setActiveTab('track')}
-              >
-                <i className="fa-regular fa-tractor"></i> Track Your Order
+                <i className="fa-regular fa-user"></i> Account Details
               </button>
               <button
                 className={`nav-link ${activeTab === 'address' ? 'active' : ''}`}
@@ -37,32 +50,18 @@ const AccountTabs = () => {
                 <i className="fa-regular fa-location-dot"></i> My Address
               </button>
               <button
-                className={`nav-link ${activeTab === 'account' ? 'active' : ''}`}
-                onClick={() => setActiveTab('account')}
+                className={`nav-link ${activeTab === 'order' ? 'active' : ''}`}
+                onClick={() => setActiveTab('order')}
               >
-                <i className="fa-regular fa-user"></i> Account Details
+                <i className="fa-regular fa-bag-shopping"></i> Order
               </button>
-              <button className="nav-link">
-                <Link href="/login">
-                  <i className="fa-light fa-right-from-bracket"></i> Log Out
-                </Link>
+              <button className="nav-link" onClick={() => setActiveTab('logout')}>
+                <i className="fa-light fa-right-from-bracket"></i> Log Out
               </button>
             </div>
           </div>
           <div className="col-lg-9 pl--50 pl_md--10 pl_sm--10 pt_md--30 pt_sm--30">
             <div className="tab-content">
-
-              {activeTab === 'dashboard' && (
-                <div className="dashboard-account-area">
-                  <h2 className="title">
-                    Hello Raisa! (Not Raisa?) <Link href="/login">Log Out.</Link>
-                  </h2>
-                  <p className="disc">
-                    From your account dashboard you can view your recent orders,
-                    manage your shipping and billing addresses, and edit your password and account details.
-                  </p>
-                </div>
-              )}
 
               {activeTab === 'order' && (
                 <div className="order-table-account">
@@ -106,50 +105,19 @@ const AccountTabs = () => {
                 </div>
               )}
 
-              {activeTab === 'track' && (
-                <div className="tracing-order-account">
-                  <h2 className="title">Orders tracking</h2>
-                  <p>
-                    To keep up with the status of your order, kindly input your OrderID
-                    in the designated box below and click the "Track" button.
-                  </p>
-                  <form className="order-tracking">
-                    <div className="single-input">
-                      <label>Order Id</label>
-                      <input type="text" placeholder="Found in your order confirmation email" required />
-                    </div>
-                    <div className="single-input">
-                      <label>Billing email</label>
-                      <input type="email" placeholder="Email You use during checkout" />
-                    </div>
-                    <button className="rts-btn btn-primary" type="submit">Track</button>
-                  </form>
-                </div>
-              )}
-
               {activeTab === 'address' && (
                 <div className="shipping-address-billing-address-account">
                   <div className="half">
                     <h2 className="title">Billing Address</h2>
                     <p className="address">
-                      3522 Interstate <br />
-                      75 Business Spur, <br />
-                      Sault Ste. <br />
-                      Marie, MI 49783 <br />
-                      New York
+                      {customer?.billingAddress || "No billing address on file"}
                     </p>
-                    <a href="#">Edit</a>
                   </div>
                   <div className="half">
                     <h2 className="title">Shipping Address</h2>
                     <p className="address">
-                      3522 Interstate <br />
-                      75 Business Spur, <br />
-                      Sault Ste. <br />
-                      Marie, MI 49783 <br />
-                      New York
+                      {customer?.shippingAddress || "No shipping address on file"}
                     </p>
-                    <a href="#">Edit</a>
                   </div>
                 </div>
               )}
@@ -159,19 +127,38 @@ const AccountTabs = () => {
                   <h2 className="title">Account Details</h2>
                   <div className="input-half-area">
                     <div className="single-input">
-                      <input type="text" placeholder="First Name" />
+                      <input type="text" placeholder="Company Name" defaultValue={customer?.companyName || ""} disabled />
                     </div>
                     <div className="single-input">
-                      <input type="text" placeholder="Last Name" />
+                      <input type="text" placeholder="Registration No" defaultValue={customer?.registrationNo || ""} disabled />
                     </div>
                   </div>
-                  <input type="text" placeholder="Display Name" required />
-                  <input type="email" placeholder="Email Address *" required />
-                  <input type="password" placeholder="Current Password *" required />
-                  <input type="password" placeholder="New Password *" />
-                  <input type="password" placeholder="Confirm Password *" />
-                  <button className="rts-btn btn-primary">Save Change</button>
+                  <input type="text" placeholder="Contact Person" defaultValue={customer?.contactPerson || ""} disabled />
+                  <input type="text" placeholder="Designation" defaultValue={customer?.designation || ""} disabled />
+                  <input type="email" placeholder="Email Address *" defaultValue={customer?.email || ""} disabled />
+                  <input type="tel" placeholder="Phone" defaultValue={customer?.phone || ""} disabled />
+                  <input type="text" placeholder="Business Type" defaultValue={customer?.businessType || ""} disabled />
+                  <div className="mt-4">
+                    <p className="text-sm text-gray-500">Contact support to update your account details.</p>
+                  </div>
                 </form>
+              )}
+
+              {activeTab === 'logout' && (
+                <div className="logout-confirm-modal">
+                  <div className="modal-content">
+                    <h3>Confirm Logout</h3>
+                    <p>Are you sure you want to log out?</p>
+                    <div className="modal-actions">
+                      <button className="rts-btn btn-primary" onClick={handleLogout}>
+                        Yes, Log Out
+                      </button>
+                      <button className="rts-btn" onClick={() => setActiveTab('account')}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </div>
               )}
 
             </div>
